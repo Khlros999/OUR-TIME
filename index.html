@@ -52,26 +52,32 @@ body{font-family:var(--font);color:var(--text);background:linear-gradient(180deg
 .add-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--rose-light);background:var(--white);cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:all .25s;color:var(--rose);box-shadow:var(--shadow-sm)}
 .add-btn:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
 
-/* Date field — clickable, shows current value + hint */
-.dt-row{display:flex;align-items:center;gap:8px}
-.dt-field{flex:1;padding:12px 16px;border:1.5px solid #e8d8d8;border-radius:var(--radius-sm);font-size:.95rem;font-family:var(--font-sans);color:var(--text-dark);background:#fefcfc;cursor:pointer;outline:none;display:flex;align-items:center;justify-content:space-between}
-.dt-field:focus{border-color:var(--rose);background:var(--white)}
-.dt-field .dt-val{flex:1;min-width:0}
-.dt-field .dt-hint{font-size:.75rem;color:#b09090;margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dt-arrow{color:var(--rose);font-size:.85rem;flex-shrink:0;margin-left:4px}
+/* ========== DATE INPUT + CALENDAR BUTTON ========== */
+.dt-row{display:flex;align-items:center;gap:6px}
+.dt-input{flex:1;padding:11px 14px;border:1.5px solid #e8d8d8;border-radius:var(--radius-sm);font-size:.95rem;font-family:var(--font-sans);color:var(--text-dark);background:#fefcfc;outline:none;min-width:0;transition:border-color .2s}
+.dt-input:focus{border-color:var(--rose);background:var(--white)}
+.dt-input.error{border-color:var(--danger);background:var(--danger-bg)}
+.dt-input::placeholder{color:#c8b0b0;font-size:.85rem}
+.dt-hint{font-size:.75rem;color:#b09090;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;flex-shrink:1}
+.dt-cal-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--rose-light);background:var(--white);cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .25s;color:var(--rose);flex-shrink:0;padding:0}
+.dt-cal-btn:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
+.dt-err-msg{font-size:.72rem;color:var(--danger);margin-top:4px;display:none;font-family:var(--font-sans)}
+.dt-err-msg.show{display:block}
 
 /* ========== CALENDAR OVERLAY (centered, independent) ========== */
 .cal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .cal-overlay.open{opacity:1;pointer-events:auto}
 .cal-box{background:var(--white);border-radius:var(--radius);padding:18px 16px 14px;width:calc(100vw - 32px);max-width:400px;box-shadow:0 16px 48px rgba(0,0,0,.18)}
-.cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px}
-.cal-hdr .cal-myh{font-size:1.05rem;font-weight:600;color:var(--text-dark);font-family:var(--font-sans)}
-.cal-hdr button{width:34px;height:34px;border-radius:50%;border:1px solid #f0d8d8;background:var(--white);cursor:pointer;font-size:1rem;color:var(--rose);display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0}
-.cal-hdr button:hover{background:var(--rose-pale);border-color:var(--rose)}
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px;gap:4px}
+.cal-nav-btn{width:32px;height:32px;border-radius:50%;border:1.5px solid #eed8d8;background:var(--white);cursor:pointer;font-size:.85rem;color:var(--rose);display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0;flex-shrink:0;letter-spacing:-1px}
+.cal-nav-btn:hover:not(:disabled){background:var(--rose-pale);border-color:var(--rose)}
+.cal-nav-btn:disabled{opacity:.25;cursor:default}
+.cal-title-btn{width:auto;flex:1;padding:5px 8px;border-radius:10px;border:none;background:transparent;cursor:pointer;font-size:1.05rem;font-weight:600;color:var(--text-dark);font-family:var(--font-sans);transition:all .15s;white-space:nowrap;text-align:center}
+.cal-title-btn:hover{background:var(--rose-pale);color:var(--rose)}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px}
 .cal-dow{font-size:.75rem;color:var(--text-light);padding:5px 0;font-family:var(--font-sans)}
 .cal-dow.wk{color:var(--rose)}
-.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border-radius:10px;transition:all .15s;font-size:.9rem;color:var(--text-dark);font-family:var(--font-sans);padding:2px 1px}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border-radius:10px;transition:all .15s;font-size:.9rem;color:var(--text-dark);font-family:var(--font-sans);padding:2px 1px;position:relative}
 .cal-day:hover{background:var(--rose-pale)}
 .cal-day.today{font-weight:700}
 .cal-day.today:not(.sel)::after{content:'';position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--rose)}
@@ -95,6 +101,16 @@ body{font-family:var(--font);color:var(--text);background:linear-gradient(180deg
 .cal-btn-p:hover{background:#c88080}
 .cal-btn-s{background:var(--rose-pale);color:var(--text)}
 .cal-btn-s:hover{background:var(--rose-light)}
+
+/* ========== YEAR / MONTH PICKER (direct children of #calGrid) ========== */
+.cal-yr-item{padding:16px 4px;text-align:center;border-radius:10px;cursor:pointer;font-size:1.1rem;font-family:var(--font-sans);color:var(--text-dark);transition:all .15s;border:1.5px solid transparent;display:flex;align-items:center;justify-content:center}
+.cal-yr-item:hover{background:var(--rose-pale);border-color:var(--rose-light)}
+.cal-yr-item.sel{background:var(--rose);color:#fff;font-weight:700;border-color:var(--rose)}
+.cal-yr-item.cur{font-weight:700;border-color:var(--rose-light)}
+.cal-mo-item{padding:18px 4px;text-align:center;border-radius:10px;cursor:pointer;font-size:1.05rem;font-family:var(--font-sans);color:var(--text-dark);transition:all .15s;border:1.5px solid transparent;display:flex;align-items:center;justify-content:center}
+.cal-mo-item:hover{background:var(--rose-pale);border-color:var(--rose-light)}
+.cal-mo-item.sel{background:var(--rose);color:#fff;font-weight:700;border-color:var(--rose)}
+.cal-mo-item.cur{font-weight:700;border-color:var(--rose-light)}
 /* ========== end calendar ========== */
 
 /* Date Card */
@@ -218,7 +234,8 @@ body{font-family:var(--font);color:var(--text);background:linear-gradient(180deg
   <div id="setupCard" class="setup-card hidden">
     <span class="setup-i">💌</span><div class="setup-t">欢迎来到我们的时光</div><div class="setup-st">设置你们的纪念日，开始记录吧</div>
     <div class="modal-field"><label>💑 我们在一起的那天</label>
-      <div class="dt-field" tabindex="0" onclick="calOpen()"><span class="dt-val" id="setupDtVal">点击选择日期</span><span class="dt-hint" id="setupDtHint"></span><span class="dt-arrow">📅</span></div>
+      <div class="dt-row"><input type="text" class="dt-input" id="setupDtInput" placeholder="输入日期，如 19991020" autocomplete="off"><span class="dt-hint" id="setupDtHint"></span><button type="button" class="dt-cal-btn" onclick="calOpen()" title="选择日期">📅</button></div>
+      <div class="dt-err-msg" id="setupDtErr"></div>
       <input type="hidden" id="setupDateInput">
     </div>
     <button class="btn btn-p" onclick="saveSetupDate()">💗 开始记录</button>
@@ -258,7 +275,8 @@ body{font-family:var(--font);color:var(--text);background:linear-gradient(180deg
   <div class="modal-sheet"><div class="modal-handle"></div>
     <div class="modal-title">⚙️ 纪念日设置</div>
     <div class="modal-field"><label>💑 我们在一起的日期</label>
-      <div class="dt-field" tabindex="0" onclick="calOpen()"><span class="dt-val" id="stgDtVal">点击选择日期</span><span class="dt-hint" id="stgDtHint"></span><span class="dt-arrow">📅</span></div>
+      <div class="dt-row"><input type="text" class="dt-input" id="stgDtInput" placeholder="输入日期，如 19991020" autocomplete="off"><span class="dt-hint" id="stgDtHint"></span><button type="button" class="dt-cal-btn" onclick="calOpen()" title="选择日期">📅</button></div>
+      <div class="dt-err-msg" id="stgDtErr"></div>
       <input type="hidden" id="settingsDateInput">
     </div>
     <div class="modal-actions"><button class="btn btn-s" onclick="closeSettings()">取消</button><button class="btn btn-p" onclick="saveSettings()">💗 保存</button></div>
@@ -271,7 +289,8 @@ body{font-family:var(--font);color:var(--text);background:linear-gradient(180deg
     <div class="modal-title" id="dateFormModalTitle">📅 添加重要日期</div>
     <div class="modal-field"><label>名称</label><input type="text" id="dfName" placeholder="例如：TA的生日、约会纪念日…" maxlength="30"></div>
     <div class="modal-field"><label>日期</label>
-      <div class="dt-field" tabindex="0" onclick="calOpen()"><span class="dt-val" id="dfDtVal">点击选择日期</span><span class="dt-hint" id="dfDtHint"></span><span class="dt-arrow">📅</span></div>
+      <div class="dt-row"><input type="text" class="dt-input" id="dfDtInput" placeholder="输入日期，如 19991020" autocomplete="off"><span class="dt-hint" id="dfDtHint"></span><button type="button" class="dt-cal-btn" onclick="calOpen()" title="选择日期">📅</button></div>
+      <div class="dt-err-msg" id="dfDtErr"></div>
       <input type="hidden" id="dateFormDate">
     </div>
     <div class="modal-field"><label>图标</label><select id="dfEmoji">
@@ -289,7 +308,8 @@ body{font-family:var(--font);color:var(--text);background:linear-gradient(180deg
     <div class="modal-title" id="storyFormModalTitle">📖 写故事</div>
     <div class="modal-field"><label>标题</label><input type="text" id="sfTitle" placeholder="给这段回忆起个名字…" maxlength="50"></div>
     <div class="modal-field"><label>日期</label>
-      <div class="dt-field" tabindex="0" onclick="calOpen()"><span class="dt-val" id="sfDtVal">点击选择日期</span><span class="dt-hint" id="sfDtHint"></span><span class="dt-arrow">📅</span></div>
+      <div class="dt-row"><input type="text" class="dt-input" id="sfDtInput" placeholder="输入日期，如 19991020" autocomplete="off"><span class="dt-hint" id="sfDtHint"></span><button type="button" class="dt-cal-btn" onclick="calOpen()" title="选择日期">📅</button></div>
+      <div class="dt-err-msg" id="sfDtErr"></div>
       <input type="hidden" id="storyDate">
     </div>
     <div class="modal-field"><label>内容</label><textarea id="sfContent" placeholder="记录下你们的点点滴滴…" rows="4"></textarea></div>
@@ -302,9 +322,11 @@ body{font-family:var(--font);color:var(--text);background:linear-gradient(180deg
 <div class="cal-overlay" id="calOverlay">
   <div class="cal-box" id="calBox">
     <div class="cal-hdr">
-      <button onclick="calPrevM()">◀</button>
-      <span class="cal-myh" id="calMyh"></span>
-      <button onclick="calNextM()">▶</button>
+      <button class="cal-nav-btn" id="calBtnYY" onclick="calPrevYear()" title="上一年">◀◀</button>
+      <button class="cal-nav-btn" id="calBtnM"  onclick="calPrevMonth()" title="上一月">◀</button>
+      <button class="cal-title-btn" id="calMyh" onclick="calTitleClick()"></button>
+      <button class="cal-nav-btn" id="calBtnMn" onclick="calNextMonth()" title="下一月">▶</button>
+      <button class="cal-nav-btn" id="calBtnYN" onclick="calNextYear()" title="下一年">▶▶</button>
     </div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-actions">
@@ -398,6 +420,95 @@ function getNextOccurrence(dateStr,repeatYearly){
 }
 
 // ===================================================
+//  DATE INPUT PARSING (方式一：直接键盘输入)
+// ===================================================
+function parseDateInput(raw){
+  if(!raw)return null;
+  raw=raw.replace(/\s/g,'');
+  // 8-digit: 19991020 → 1999年10月20日
+  if(/^\d{8}$/.test(raw)){
+    var y=parseInt(raw.slice(0,4)),m=parseInt(raw.slice(4,6)),d=parseInt(raw.slice(6,8));
+    if(validateDate(y,m,d))return{y:y,m:m,d:d};
+    return null;
+  }
+  // YYYY年M月D日 or YYYY年MM月DD日
+  var m1=raw.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日$/);
+  if(m1){
+    var y=parseInt(m1[1]),m=parseInt(m1[2]),d=parseInt(m1[3]);
+    if(validateDate(y,m,d))return{y:y,m:m,d:d};
+    return null;
+  }
+  // YYYY-MM-DD
+  var m2=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(m2){
+    var y=parseInt(m2[1]),m=parseInt(m2[2]),d=parseInt(m2[3]);
+    if(validateDate(y,m,d))return{y:y,m:m,d:d};
+    return null;
+  }
+  // YYYY/MM/DD
+  var m3=raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+  if(m3){
+    var y=parseInt(m3[1]),m=parseInt(m3[2]),d=parseInt(m3[3]);
+    if(validateDate(y,m,d))return{y:y,m:m,d:d};
+    return null;
+  }
+  return null;
+}
+
+function validateDate(y,m,d){
+  if(y<1900||y>2100)return false;
+  if(m<1||m>12)return false;
+  var dim=daysInMonth(y,m-1);
+  if(d<1||d>dim)return false;
+  return true;
+}
+
+function formatDateDisplay(y,m,d){
+  return y+'年'+m+'月'+d+'日';
+}
+
+// Map input element → prefix → hidden input
+var DT_MAP={
+  setupDtInput:{prefix:'setupDt',hidden:'setupDateInput',hint:'setupDtHint',err:'setupDtErr'},
+  stgDtInput:   {prefix:'stgDt',   hidden:'settingsDateInput',hint:'stgDtHint',err:'stgDtErr'},
+  dfDtInput:    {prefix:'dfDt',    hidden:'dateFormDate',     hint:'dfDtHint',err:'dfDtErr'},
+  sfDtInput:    {prefix:'sfDt',    hidden:'storyDate',        hint:'sfDtHint',err:'sfDtErr'}
+};
+
+function dtInfo(inputEl){
+  return DT_MAP[inputEl.id]||null;
+}
+
+function showDtError(inputEl,msg){
+  inputEl.classList.add('error');
+  var info=dtInfo(inputEl);
+  if(info){var errEl=el(info.err);if(errEl){errEl.textContent=msg;errEl.classList.add('show');}}
+}
+
+function clearDtError(inputEl){
+  inputEl.classList.remove('error');
+  var info=dtInfo(inputEl);
+  if(info){var errEl=el(info.err);if(errEl){errEl.classList.remove('show');}}
+}
+
+function handleDtInput(inputEl){
+  var raw=inputEl.value.trim();
+  if(!raw){clearDtError(inputEl);return;}
+  var parsed=parseDateInput(raw);
+  if(!parsed){
+    showDtError(inputEl,'日期不合法，请输入如 19991020');
+    return;
+  }
+  clearDtError(inputEl);
+  var sd=new Date(parsed.y,parsed.m-1,parsed.d);
+  var info=dtInfo(inputEl);
+  if(info){
+    el(info.hidden).value=dateToStr(sd);
+    calUpdateDisplay(info.prefix,sd);
+  }
+}
+
+// ===================================================
 //  DATA IO
 // ===================================================
 function loadDates(){try{var v=localStorage.getItem(LS_DATES);return v?JSON.parse(v):[];}catch(e){return[];}}
@@ -407,57 +518,62 @@ function saveStories(a){localStorage.setItem(LS_STORIES,JSON.stringify(a));}
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 
 // ===================================================
-//  CALENDAR — single centered overlay
+//  CALENDAR — unified overlay with year/month picker
 // ===================================================
 var CAL={
   viewY:0,viewM:0,     // displayed month
   selY:0,selM:0,selD:0, // currently selected day
   targetField:null,     // which hidden input to write to
-  targetDisplay:null,   // {dv, dh} span refs
+  targetDisplay:null,   // {prefix: '...'}
+  view:'days',          // 'days' | 'years' | 'months'
 };
 
-function calUpdateDisplay(dvId,dhId,solarDate){
+function calUpdateDisplay(prefix,solarDate){
   if(!solarDate)return;
-  el(dvId).textContent=fmtShort(solarDate);
+  el(prefix+'Input').value=fmtShort(solarDate);
   var lunar=getLunarStr(solarDate),tags=getDayTags(solarDate),hp=[];
   if(lunar)hp.push(lunar);
   for(var i=0;i<tags.length;i++){if(tags[i].t==='holiday'||tags[i].t==='term')hp.push(tags[i].n);}
-  el(dhId).textContent=hp.length?'· '+hp.join(' · '):'';
+  el(prefix+'Hint').textContent=hp.length?'· '+hp.join(' · '):'';
 }
 
 function calOpen(){
-  // Determine WHICH date field was clicked — look for the currently focused/active modal context
-  // We know which modal is open, so we can infer the target
-  var hi,dv,dh;
+  var hi,prefix;
   if(!el('settingsModal').classList.contains('hidden')&&el('settingsModal').classList.contains('active')){
-    hi='settingsDateInput';dv='stgDtVal';dh='stgDtHint';
+    hi='settingsDateInput';prefix='stgDt';
   }else if(!el('dateFormModal').classList.contains('hidden')&&el('dateFormModal').classList.contains('active')){
-    hi='dateFormDate';dv='dfDtVal';dh='dfDtHint';
+    hi='dateFormDate';prefix='dfDt';
   }else if(!el('storyFormModal').classList.contains('hidden')&&el('storyFormModal').classList.contains('active')){
-    hi='storyDate';dv='sfDtVal';dh='sfDtHint';
+    hi='storyDate';prefix='sfDt';
   }else{
-    // Home page setup
     if(!el('setupCard').classList.contains('hidden')){
-      hi='setupDateInput';dv='setupDtVal';dh='setupDtHint';
+      hi='setupDateInput';prefix='setupDt';
     }else{
-      hi='settingsDateInput';dv='stgDtVal';dh='stgDtHint';
-      // open settings first if not open
       if(!el('settingsModal').classList.contains('active')){openSettings();}
-      hi='settingsDateInput';dv='stgDtVal';dh='stgDtHint';
+      hi='settingsDateInput';prefix='stgDt';
     }
   }
 
-  var curVal=el(hi).value;
-  var sd;
-  if(curVal){
-    var p=curVal.split('-');sd=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));
-  }else{
-    sd=today();
+  // Try reading from the text input first, fall back to hidden input
+  var sd=null;
+  var inputVal=el(prefix+'Input').value.trim();
+  if(inputVal){
+    var parsed=parseDateInput(inputVal);
+    if(parsed)sd=new Date(parsed.y,parsed.m-1,parsed.d);
+  }
+  if(!sd){
+    var curVal=el(hi).value;
+    if(curVal){
+      var p=curVal.split('-');sd=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));
+    }else{
+      sd=today();
+    }
   }
   CAL.selY=sd.getFullYear();CAL.selM=sd.getMonth();CAL.selD=sd.getDate();
   CAL.viewY=sd.getFullYear();CAL.viewM=sd.getMonth();
+  CAL.view='days';
   CAL.targetField=hi;
-  CAL.targetDisplay={dv:dv,dh:dh};
+  CAL.targetDisplay={prefix:prefix};
   calRender();
   el('calOverlay').classList.add('open');
 }
@@ -471,15 +587,84 @@ function calConfirm(){
   if(!CAL.targetField||!CAL.targetDisplay)return;
   var sd=new Date(CAL.selY,CAL.selM,CAL.selD);
   el(CAL.targetField).value=dateToStr(sd);
-  calUpdateDisplay(CAL.targetDisplay.dv,CAL.targetDisplay.dh,sd);
+  calUpdateDisplay(CAL.targetDisplay.prefix,sd);
+  // Clear any error state on the text input
+  var inputEl=el(CAL.targetDisplay.prefix+'Input');
+  if(inputEl)clearDtError(inputEl);
   calClose();
 }
 
-function calPrevM(){if(CAL.viewM===0){CAL.viewM=11;CAL.viewY--;}else CAL.viewM--;calRender();}
-function calNextM(){if(CAL.viewM===11){CAL.viewM=0;CAL.viewY++;}else CAL.viewM++;calRender();}
+// ---- Navigation (context-aware 4-button layout) ----
+function calPrevYear(){
+  if(CAL.view==='days'||CAL.view==='months'){CAL.viewY--;}
+  else if(CAL.view==='years'){CAL.viewY-=9;}
+  calRender();
+}
+function calPrevMonth(){
+  if(CAL.view!=='days')return;
+  if(CAL.viewM===0){CAL.viewM=11;CAL.viewY--;}else CAL.viewM--;
+  calRender();
+}
+function calNextMonth(){
+  if(CAL.view!=='days')return;
+  if(CAL.viewM===11){CAL.viewM=0;CAL.viewY++;}else CAL.viewM++;
+  calRender();
+}
+function calNextYear(){
+  if(CAL.view==='days'||CAL.view==='months'){CAL.viewY++;}
+  else if(CAL.view==='years'){CAL.viewY+=9;}
+  calRender();
+}
 
+function calTitleClick(){
+  if(CAL.view==='days'){CAL.view='years';calRender();}
+  else if(CAL.view==='months'){CAL.view='days';calRender();}
+  // years view: title not clickable
+}
+
+function calPickYear(y){
+  CAL.viewY=y;
+  CAL.view='months';
+  calRender();
+}
+
+function calPickMonth(m){
+  CAL.viewM=m-1;
+  CAL.view='days';
+  calRender();
+}
+
+// ---- Rendering ----
 function calRender(){
+  var showM=(CAL.view==='days');
+  el('calBtnM').disabled=!showM;
+  el('calBtnMn').disabled=!showM;
+  el('calMyh').style.cursor=(CAL.view==='years')?'default':'pointer';
+
+  // Set #calGrid columns dynamically per view
+  var g=el('calGrid');
+  if(CAL.view==='days'){
+    g.style.gridTemplateColumns='repeat(7,1fr)';
+    g.style.gap='3px';
+    calRenderDays();
+  }else if(CAL.view==='years'){
+    g.style.gridTemplateColumns='repeat(3,1fr)';
+    g.style.gap='10px';
+    calRenderYears();
+  }else{
+    g.style.gridTemplateColumns='repeat(4,1fr)';
+    g.style.gap='12px';
+    calRenderMonths();
+  }
+}
+
+function calRenderDays(){
   el('calMyh').textContent=CAL.viewY+'年'+(CAL.viewM+1)+'月';
+  el('calBtnYY').title='上一年';
+  el('calBtnM').title='上一月';
+  el('calBtnMn').title='下一月';
+  el('calBtnYN').title='下一年';
+
   var h='';
   var dows=['日','一','二','三','四','五','六'];
   for(var i=0;i<7;i++)h+='<div class="cal-dow'+(i===0||i===6?' wk':'')+'">'+dows[i]+'</div>';
@@ -487,7 +672,6 @@ function calRender(){
   var firstDay=new Date(CAL.viewY,CAL.viewM,1).getDay();
   var totalDays=daysInMonth(CAL.viewY,CAL.viewM);
   var prevTotal=daysInMonth(CAL.viewY,CAL.viewM===0?11:CAL.viewM-1);
-  var t=today();
 
   // prev month filler
   for(var i=firstDay-1;i>=0;i--){
@@ -502,6 +686,41 @@ function calRender(){
   var rem=42-(firstDay+totalDays);
   for(var d=1;d<=rem;d++){
     h+=calDayHtml(new Date(CAL.viewY,CAL.viewM===11?0:CAL.viewM+1,d),d,true);
+  }
+  el('calGrid').innerHTML=h;
+}
+
+function calRenderYears(){
+  var startY=CAL.viewY-4; // center on view year, 9 items (3x3)
+  el('calMyh').textContent=startY+' — '+(startY+8);
+  el('calBtnYY').title='上一页';
+  el('calBtnYN').title='下一页';
+
+  var tY=today().getFullYear();
+  var h='';
+  for(var i=0;i<9;i++){
+    var y=startY+i;
+    var cls=['cal-yr-item'];
+    if(y===CAL.selY)cls.push('sel');
+    else if(y===tY)cls.push('cur');
+    h+='<div class="'+cls.join(' ')+'" onclick="calPickYear('+y+')">'+y+'</div>';
+  }
+  el('calGrid').innerHTML=h;
+}
+
+function calRenderMonths(){
+  el('calMyh').textContent=CAL.viewY+'年';
+  el('calBtnYY').title='上一年';
+  el('calBtnYN').title='下一年';
+
+  var tM=today().getMonth();
+  var tY=today().getFullYear();
+  var h='';
+  for(var i=1;i<=12;i++){
+    var cls=['cal-mo-item'];
+    if(i===CAL.selM+1&&CAL.viewY===CAL.selY)cls.push('sel');
+    else if(i===tM+1&&CAL.viewY===tY)cls.push('cur');
+    h+='<div class="'+cls.join(' ')+'" onclick="calPickMonth('+i+')">'+i+'月</div>';
   }
   el('calGrid').innerHTML=h;
 }
@@ -630,8 +849,9 @@ function moveDn(id){var dates=loadDates();normalizeDates(dates);for(var i=0;i<da
 
 function openDateForm(editId){
   el('dateFormEditId').value=editId||'';el('dateFormModalTitle').textContent=editId?'📅 编辑重要日期':'📅 添加重要日期';
-  if(editId){var dates=loadDates();for(var i=0;i<dates.length;i++){if(dates[i].id===editId){el('dfName').value=dates[i].name;el('dfEmoji').value=dates[i].emoji||'📅';el('dfRepeat').checked=!!dates[i].repeatYearly;var p=dates[i].date.split('-');var sd=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));el('dateFormDate').value=dates[i].date;calUpdateDisplay('dfDtVal','dfDtHint',sd);break;}}}
-  else{el('dfName').value='';el('dfEmoji').value='💕';el('dfRepeat').checked=false;var t=today();el('dateFormDate').value=dateToStr(t);calUpdateDisplay('dfDtVal','dfDtHint',t);}
+  clearDtError(el('dfDtInput'));
+  if(editId){var dates=loadDates();for(var i=0;i<dates.length;i++){if(dates[i].id===editId){el('dfName').value=dates[i].name;el('dfEmoji').value=dates[i].emoji||'📅';el('dfRepeat').checked=!!dates[i].repeatYearly;var p=dates[i].date.split('-');var sd=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));el('dateFormDate').value=dates[i].date;calUpdateDisplay('dfDt',sd);break;}}}
+  else{el('dfName').value='';el('dfEmoji').value='💕';el('dfRepeat').checked=false;var t=today();el('dateFormDate').value=dateToStr(t);calUpdateDisplay('dfDt',t);}
   el('dateFormModal').classList.add('active');
 }
 function closeDateForm(){el('dateFormModal').classList.remove('active');}
@@ -671,8 +891,9 @@ function renderStories(){
 
 function openStoryForm(editId){
   el('storyEditId').value=editId||'';el('storyFormModalTitle').textContent=editId?'📖 编辑故事':'📖 写故事';
-  if(editId){var ss=loadStories();for(var i=0;i<ss.length;i++){if(ss[i].id===editId){el('sfTitle').value=ss[i].title;el('sfContent').value=ss[i].content||'';el('storyDate').value=ss[i].date;var p=ss[i].date.split('-');calUpdateDisplay('sfDtVal','sfDtHint',new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2])));break;}}}
-  else{el('sfTitle').value='';el('sfContent').value='';var t=today();el('storyDate').value=dateToStr(t);calUpdateDisplay('sfDtVal','sfDtHint',t);}
+  clearDtError(el('sfDtInput'));
+  if(editId){var ss=loadStories();for(var i=0;i<ss.length;i++){if(ss[i].id===editId){el('sfTitle').value=ss[i].title;el('sfContent').value=ss[i].content||'';el('storyDate').value=ss[i].date;var p=ss[i].date.split('-');calUpdateDisplay('sfDt',new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2])));break;}}}
+  else{el('sfTitle').value='';el('sfContent').value='';var t=today();el('storyDate').value=dateToStr(t);calUpdateDisplay('sfDt',t);}
   el('storyFormModal').classList.add('active');
 }
 function closeStoryForm(){el('storyFormModal').classList.remove('active');}
@@ -700,7 +921,13 @@ el('confirmDialog').addEventListener('click',function(e){if(e.target===el('confi
 // ===================================================
 //  SETTINGS
 // ===================================================
-function openSettings(){var sd=getStartDate();if(sd){el('settingsDateInput').value=dateToStr(sd);calUpdateDisplay('stgDtVal','stgDtHint',sd);}else{var t=today();el('settingsDateInput').value=dateToStr(t);calUpdateDisplay('stgDtVal','stgDtHint',t);}el('settingsModal').classList.add('active');}
+function openSettings(){
+  clearDtError(el('stgDtInput'));
+  var sd=getStartDate();
+  if(sd){el('settingsDateInput').value=dateToStr(sd);calUpdateDisplay('stgDt',sd);}
+  else{var t=today();el('settingsDateInput').value=dateToStr(t);calUpdateDisplay('stgDt',t);}
+  el('settingsModal').classList.add('active');
+}
 function closeSettings(){el('settingsModal').classList.remove('active');}
 function saveSettings(){var v=el('settingsDateInput').value;if(!v){alert('请选择一个日期 💕');return;}setStartDate(v);closeSettings();renderHome();}
 function saveSetupDate(){var v=el('setupDateInput').value;if(!v){alert('请选择你们在一起的那天 💕');return;}setStartDate(v);renderHome();}
@@ -716,13 +943,25 @@ setInterval(updateClock,1000);updateClock();
 // ===================================================
 function escHtml(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
-// Init displays
+// ===================================================
+//  INIT — wire up date inputs + set initial values
+// ===================================================
 (function(){
+  // Setup blur/enter handlers for all date text inputs
+  var inputIds=['setupDtInput','stgDtInput','dfDtInput','sfDtInput'];
+  for(var i=0;i<inputIds.length;i++){
+    var inp=el(inputIds[i]);
+    if(inp){
+      inp.addEventListener('blur',function(e){handleDtInput(e.target);});
+      inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();handleDtInput(e.target);}});
+    }
+  }
+
   var t=today(),sd=getStartDate();
-  if(sd){el('setupDateInput').value=dateToStr(sd);calUpdateDisplay('setupDtVal','setupDtHint',sd);}
-  else{el('setupDateInput').value=dateToStr(t);calUpdateDisplay('setupDtVal','setupDtHint',t);}
-  el('dateFormDate').value=dateToStr(t);calUpdateDisplay('dfDtVal','dfDtHint',t);
-  el('storyDate').value=dateToStr(t);calUpdateDisplay('sfDtVal','sfDtHint',t);
+  if(sd){el('setupDateInput').value=dateToStr(sd);calUpdateDisplay('setupDt',sd);}
+  else{el('setupDateInput').value=dateToStr(t);calUpdateDisplay('setupDt',t);}
+  el('dateFormDate').value=dateToStr(t);calUpdateDisplay('dfDt',t);
+  el('storyDate').value=dateToStr(t);calUpdateDisplay('sfDt',t);
 })();
 renderHome();
 </script>

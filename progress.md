@@ -103,3 +103,54 @@
   - 保留功能：3 Tab（首页 / 重要日期 / 故事）、自定义居中日历 overlay、lunar-javascript CDN 农历
   - v7 核心架构：单一独立日历 overlay（z-index:300）、calOpen() 自动检测 modal、sortOrder 排序、确认对话框先保存回调再执行
   - 后续方向：第二阶段（时间轴 + 相册）、第三阶段（日记留言 + 日期提醒）
+
+- 📅 日历日期选择器双模式改造（方式一：键盘输入 + 方式二：日历点选，数据互通）
+  - **方式一 — 直接输入文字**：
+    - 4 个日期字段从 `<div>` 改为 `<input type="text">` 文本框，支持键盘直接输入
+    - 智能解析 `parseDateInput()`：识别 8 位连续数字（`19991020` → 1999年10月20日）、中文格式（`1999年10月20日`）、横线格式（`1999-10-20`）、斜线格式（`1999/10/20`）
+    - `validateDate()` 校验年月日合法性（年1900-2100、月1-12、日按当月天数）
+    - 失焦或按回车时自动触发 `handleDtInput()` → 解析 → 格式化显示 → 更新 hidden input → 刷新农历/节假日提示
+    - 非法日期（如 `0230`）输入框变红 + 下方显示红色错误提示 "日期不合法，请输入如 19991020"
+  - **方式二 — 点击日历图标展开日历**：
+    - 日历标题 "YYYY年MM月" 改为可点击按钮 `cal-title-btn`
+    - 点击标题 → 年份列表视图 `calRenderYears()`（当前年为中心 ±10年，4列网格，选中年高亮）
+    - 选中年 → 月份视图 `calRenderMonths()`（12个月，4列网格）
+    - 选中月 → 回到日期视图 `calRenderDays()`
+    - ◀▶ 箭头根据当前视图自动切换行为（days: 翻月、years: 翻21年、months: 翻年）
+    - 新增后退按钮 `calBack()`，在年份/月份视图显示，可逐级返回
+  - **两种方式数据互通**：
+    - 日历打开时优先读取文本框内容（`parseDateInput`），自动定位到对应年月
+    - 日历确认后同步写入文本框 + hidden input + 农历提示
+    - 文本框输入后打开日历时自动跳转到输入的年月
+  - **代码架构**：
+    - `DT_MAP` 映射表统一管理 4 组日期字段（input / prefix / hidden / hint / err）的对应关系
+    - `dtInfo()` 根据 input 元素 ID 自动查找映射
+    - `calUpdateDisplay(prefix, date)` 统一更新文本框值 + 农历/节气提示
+    - 所有旧版 `dt-field`/`dt-val`/`dt-arrow`/`DtVal` 引用全部清理，零残留
+  - 文件：修改 `our-time-v7.html`、同步 `index.html`
+
+- 📅 日历导航与布局优化：
+  - **问题一：年月选择视图布局重写**
+    - 年份列表：3列 × 3行可见（共21年可滚动），字体 1.1rem，选中高亮粉色背景，当前年加粗边框
+    - 月份视图：4列均匀分布（1-4月/5-8月/9-12月），字体 1.05rem，等宽居中
+    - `.cal-yr-grid` `grid-template-columns:repeat(3,1fr)` + `max-height:210px;overflow-y:auto`
+    - `.cal-mo-grid` 保持 4 列，item padding 加大至 18px
+  - **问题二：顶部按钮统一为左右各两个**
+    - 新结构：`[◀◀] [◀] [标题] [▶] [▶▶]`，全部使用 `.cal-nav-btn`（32×32 圆形，统一风格）
+    - 日历视图（days）：◀◀=上一年、◀=上一月、▶=下一月、▶▶=下一年，全部可用
+    - 年份视图（years）：◀◀/▶▶=翻页（±21年），◀/▶=disabled（`opacity:.25`）
+    - 月份视图（months）：◀◀/▶▶=切换年份，◀/▶=disabled
+    - 标题点击：days→years、months→days、years 不可点击
+  - **代码清理**：
+    - 移除 `calPrev()`/`calNext()`/`calBack()`，替换为 `calPrevYear()`/`calPrevMonth()`/`calNextMonth()`/`calNextYear()` 四个上下文感知函数
+    - `calRender()` 统一管理按钮 disabled 状态 + title 提示文字
+    - 移除 `.cal-back` CSS 类
+  - 文件：修改 `our-time-v7.html`、同步 `index.html`
+
+- 📅 年份/月份视图宽度修复 + 翻页优化：
+  - **根因**：年份/月份视图首次渲染为 `<div class="cal-yr-grid">` wrapper 嵌套在 `#calGrid` 内，而 `#calGrid` CSS 为 `grid-template-columns: repeat(7,1fr)`，导致 wrapper 被压缩在 1/7 列宽中
+  - **修复**：彻底移除 `.cal-yr-grid` / `.cal-mo-grid` wrapper 类，年份/月份 item 直接作为 `#calGrid` 子元素渲染
+  - `calRender()` 根据视图动态设置 `#calGrid` 内联 `grid-template-columns`：days→`repeat(7,1fr)`、years→`repeat(3,1fr)`、months→`repeat(4,1fr)`
+  - 年份视图：从 21 条可滚动 → 9 条每页（3×3），去掉滚动条，◀◀/▶▶ 按 ±9 翻页
+  - `.cal-yr-item`/`.cal-mo-item` 增加 `display:flex;align-items:center;justify-content:center` 确保文字完美居中
+  - 文件：修改 `our-time-v7.html`、同步 `index.html`
